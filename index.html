@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epilogue</title>
+<meta name="description" content="Epilogue — 나만의 노트를 만들고 PDF로 저장하세요. 2027 다이어리 Make your year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@300;400;600&family=Hahmlet:wght@300;500;700&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Playfair+Display:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a href="#home" class="logo">Epilogue</a>
+  <nav>
+    <a href="#home" data-nav="home">노트 만들기</a>
+    <a href="#gallery" data-nav="gallery">갤러리</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 시작 페이지 -->
+  <section id="v-home" class="view">
+    <div class="hero">
+      <div class="hero-txt">
+        <p class="kicker">Epilogue</p>
+        <h1>자신만의 노트 만들기</h1>
+        <p class="lead">노트를 고르고 표지, 달력, 글꼴, 사진을 원하는 대로 꾸며 보세요. 다 만들면 PDF로 받아 인쇄하거나 굿노트에서 쓰고, 이 사이트에서 바로 써도 돼요.</p>
+        <a href="#start" class="btn primary" id="hero-start">Make your year 2027 시작하기</a>
+      </div>
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    </div>
+
+    <ol class="steps">
+      <li><b>노트 고르기</b><span>원하는 노트 양식을 골라요</span></li>
+      <li><b>꾸미기</b><span>표지 사진, 배경, 글꼴, 자유 페이지 수를 정해요</span></li>
+      <li><b>저장하고 쓰기</b><span>갤러리에 저장하고 PDF로 받거나 사이트에서 바로 써요</span></li>
+    </ol>
+
+    <h2 class="sec" id="start">노트 고르기</h2>
+    <div class="tpls">
+      <article class="tpl">
+        <div class="tpl-prev" id="tpl-prev"></div>
+        <div class="tpl-body">
+          <h3>Make your year 2027</h3>
+          <p>A4 가로 크기의 2027년 다이어리예요.</p>
+          <ul>
+            <li>표지: 사진이나 단색 배경 + 수정할 수 있는 문구</li>
+            <li>2027 월별 달력 12장 (배경 바꾸기, 공휴일 표시)</li>
+            <li>한 주에 한 장씩 주간 다이어리 53장</li>
+            <li>자유 페이지: 모눈종이 · 줄 노트 · 무지 (원하는 만큼)</li>
+            <li>사진 넣기 · 글꼴 바꾸기 · 굿노트용 인덱스 탭</li>
+          </ul>
+          <button class="btn primary" id="tpl-make">이 노트 만들기</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 갤러리 -->
+  <section id="v-gallery" class="view" hidden>
+    <div class="ghead">
+      <div>
+        <h1>갤러리</h1>
+        <p class="muted">내가 만든 노트예요. 이 브라우저에 저장돼 있어요.</p>
+      </div>
+      <div class="gacts">
+        <button class="btn" id="g-import">백업 파일 불러오기</button>
+        <a href="#start" class="btn primary" id="g-new">새 노트 만들기</a>
+      </div>
+    </div>
+    <div class="grid" id="g-list"></div>
+  </section>
+
+  <!-- 편집기 -->
+  <section id="v-editor" class="view" hidden>
+    <div class="edbar">
+      <a href="#gallery" class="logo sm">Epilogue</a>
+      <input id="e-title" class="e-title" aria-label="노트 이름" maxlength="60">
+      <span class="e-status" id="e-status"></span>
+      <div class="e-zoom">
+        <button class="icon" id="z-out" aria-label="축소">−</button>
+        <button class="icon wide" id="z-fit">맞춤</button>
+        <button class="icon" id="z-in" aria-label="확대">+</button>
+      </div>
+      <button class="btn hol" id="e-hol" aria-pressed="true">공휴일 ON</button>
+      <button class="btn" id="e-panel">꾸미기</button>
+      <button class="btn" id="e-save">저장</button>
+      <button class="btn primary" id="e-pdf">PDF · 인쇄</button>
+    </div>
+    <div class="ed">
+      <aside class="e-nav" id="e-nav"></aside>
+      <div class="stage" id="stage"><div id="pages" class="sheets"></div></div>
+      <aside class="e-panel" id="e-panel-box"></aside>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
