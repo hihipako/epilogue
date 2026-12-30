@@ -187,7 +187,7 @@ input[type=range]{width:100%}
 .sheets,.mini{
   --font:"Pretendard Variable",Pretendard,sans-serif; --accent:#1f1f1f; --paper:#ffffff;
   --cover:#d9d4cc; --side:#ffffff; --calbg:#ffffff; --calop:.3;
-  --pl:#d9d9d6; --red:#d9473b; --blue:#3a6fd8;
+  --pl:#d9d9d6; --tab:#f0f0f0; --red:#d9473b; --blue:#3a6fd8;
 }
 .page{position:relative;width:297mm;height:210mm;overflow:hidden;background:var(--paper);color:#222;font-family:var(--font);font-size:9pt;line-height:1.35;transform-origin:0 0}
 .pbox>.page{position:absolute;left:0;top:0}
@@ -198,11 +198,11 @@ input[type=range]{width:100%}
 .page.notabs .in{right:14mm}
 .ce{outline:none;cursor:text;overflow:hidden;word-break:break-word;min-height:4mm}
 .ce:focus{background:rgba(47,107,255,.05)}
-.lines{line-height:6.5mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(6.5mm - .3mm),var(--pl) calc(6.5mm - .3mm),var(--pl) 6.5mm)}
+.lines{line-height:6.5mm;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='65' preserveAspectRatio='none'%3E%3Crect y='62' width='10' height='3' fill='%23d9d9d6'/%3E%3C/svg%3E");background-size:100% 6.5mm}
 
 /* 인덱스 탭 */
 .tabs{position:absolute;right:0;top:12mm;bottom:12mm;width:12mm;display:flex;flex-direction:column;gap:.7mm}
-.tabs a{flex:1;display:grid;place-items:center;font:600 6.2pt/1 var(--font);letter-spacing:.02em;color:#555;background:color-mix(in srgb,var(--accent) 7%,var(--paper));border-radius:1.6mm 0 0 1.6mm}
+.tabs a{flex:1;display:grid;place-items:center;font:600 6.2pt/1 var(--font);letter-spacing:.02em;color:#555;background:var(--tab);border-radius:1.6mm 0 0 1.6mm}
 .tabs a.on{background:var(--accent);color:#fff}
 .tabs a.nt{flex:.8}
 
@@ -230,7 +230,7 @@ input[type=range]{width:100%}
 .cal .wh span{padding-left:1.5mm}
 .cal .body{display:grid;grid-template-columns:8mm repeat(7,minmax(0,1fr));min-height:0}
 .cal .wk{display:flex;align-items:flex-start;justify-content:center;padding-top:1.6mm;font-size:6pt;color:#999;border-top:.25mm solid var(--pl)}
-.cal .cell{border-top:.25mm solid var(--pl);border-left:.25mm solid color-mix(in srgb,var(--pl) 60%,transparent);padding:1.2mm 1.5mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cal .cell{border-top:.25mm solid var(--pl);border-left:.25mm solid rgba(0,0,0,.08);padding:1.2mm 1.5mm;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .cal .ch{display:flex;align-items:baseline;gap:1.5mm}
 .cal .dn{font-size:10pt;font-weight:600}
 .cal .hn{font-size:6pt;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -262,8 +262,8 @@ input[type=range]{width:100%}
 .fh{display:flex;justify-content:space-between;font-size:7.5pt;font-weight:700;letter-spacing:.12em;color:#888}
 .fh .dt{font-weight:400;letter-spacing:0}
 .paper{flex:1;font-size:10pt}
-.paper.lined{line-height:8mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(8mm - .3mm),var(--pl) calc(8mm - .3mm),var(--pl) 8mm)}
-.paper.grid{line-height:5mm;background-image:linear-gradient(var(--pl) .2mm,transparent .2mm),linear-gradient(90deg,var(--pl) .2mm,transparent .2mm);background-size:5mm 5mm;border-right:.2mm solid var(--pl);border-bottom:.2mm solid var(--pl)}
+.paper.lined{line-height:8mm;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='65' preserveAspectRatio='none'%3E%3Crect y='62' width='10' height='3' fill='%23d9d9d6'/%3E%3C/svg%3E");background-size:100% 8mm}
+.paper.grid{line-height:5mm;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Crect width='50' height='2' fill='%23d9d9d6'/%3E%3Crect width='2' height='50' fill='%23d9d9d6'/%3E%3C/svg%3E");background-size:5mm 5mm;border-right:.2mm solid var(--pl);border-bottom:.2mm solid var(--pl)}
 .paper.blank{border:.25mm solid transparent}
 
 /* 일정 (페이지 안) */
@@ -278,8 +278,8 @@ input[type=range]{width:100%}
 .evs:empty{display:none}
 .cal .evs{margin-top:.8mm}
 .day .evs{padding:1.2mm 0 .4mm}
-.evc{display:block;width:100%;padding:.5mm 1.4mm;border:0;border-left:.7mm solid var(--c);border-radius:.8mm;background:color-mix(in srgb,var(--c) 14%,transparent);color:#222;font:inherit;font-size:6.6pt;line-height:1.35;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.evc b{font-weight:600;color:color-mix(in srgb,var(--c) 75%,#000)}
+.evc{display:block;width:100%;padding:.5mm 1.4mm;border:0;border-left:.7mm solid var(--c);border-radius:.8mm;background:var(--cb);color:#222;font:inherit;font-size:6.6pt;line-height:1.35;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.evc b{font-weight:600;color:var(--cd)}
 .day .evc{font-size:7.6pt;white-space:normal}
 
 /* 사진 */
@@ -292,6 +292,13 @@ input[type=range]{width:100%}
 .pimg.sel .del{right:-4mm}
 .pimg.sel .fw{right:5mm;font-size:3.6mm}
 .pimg.sel .rz{display:block;position:absolute;right:-3mm;bottom:-3mm;width:6mm;height:6mm;background:#fff;border:.6mm solid #2f6bff;border-radius:50%;cursor:nwse-resize}
+
+/* PDF 만들 때 숨길 것 */
+.exporting .ce:empty::before{content:none!important}
+.exporting .addev,.exporting .pimg .del,.exporting .pimg .fw,.exporting .pimg .rz{display:none!important}
+.exporting .pimg{outline:none!important}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 
 /* 빈 칸 안내 (화면에서만) */
 @media screen{

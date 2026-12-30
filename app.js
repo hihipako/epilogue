@@ -1,6 +1,6 @@
 /* Epilogue — 나만의 노트 만들기
    저장: 브라우저 IndexedDB (이 기기·이 브라우저에만 저장)
-   PDF: 브라우저 인쇄 → "PDF로 저장" (A4 가로, 페이지 링크 유지) */
+   PDF: html2canvas + jsPDF 로 바로 다운로드 (A4 가로, 페이지 링크 유지) / 인쇄도 가능 */
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -208,9 +208,15 @@ function pageHTML(n, p, ctx) {
   if (p.type === 'week') return weekHTML(n, p, ctx);
   return freeHTML(n, p, ctx);
 }
+// 두 색 섞기 (a를 t만큼, 나머지는 b)
+function mix(a, b, t) {
+  const h = c => { c = c.replace('#', ''); if (c.length === 3) c = [...c].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+}
 function varsOf(n) {
   const f = FONTS.find(x => x[0] === n.s.font) || FONTS[0];
-  return `--font:${f[1]};--accent:${n.s.accent};--paper:${n.s.paper};--cover:${n.s.cover};--side:${n.s.side};--calbg:${n.s.calbg};--calop:${n.s.calop}`;
+  return `--font:${f[1]};--tab:${mix(n.s.accent, n.s.paper, .07)};--accent:${n.s.accent};--paper:${n.s.paper};--cover:${n.s.cover};--side:${n.s.side};--calbg:${n.s.calbg};--calop:${n.s.calop}`;
 }
 function imgHTML(o) {
   return `<div class="pimg" data-i="${o.id}" style="left:${o.x}%;top:${o.y}%;width:${o.w}%"><img src="${o.src}" alt="" draggable="false"><button class="fw" title="맨 앞으로" aria-label="맨 앞으로">↑</button><button class="del" title="삭제" aria-label="사진 삭제">×</button><span class="rz"></span></div>`;
@@ -225,7 +231,7 @@ function fillContent(root, n) {
 const EVC = ['#2f6bff', '#d9473b', '#2e9d6a', '#e08a1e', '#8a5cc7', '#6f6f6b'];
 const eventsOn = (n, k) => (n.ev || []).filter(e => k >= e.date && k <= (e.end || e.date))
   .sort((a, b) => (a.time || '').localeCompare(b.time || '') || a.title.localeCompare(b.title));
-const chip = e => `<button class="evc" data-evid="${e.id}" style="--c:${e.color}" title="${esc((e.time ? e.time + ' ' : '') + e.title)}">${e.time ? `<b>${e.time}</b> ` : ''}${esc(e.title)}</button>`;
+const chip = e => `<button class="evc" data-evid="${e.id}" style="--c:${e.color};--cb:${mix(e.color, '#ffffff', .14)};--cd:${mix(e.color, '#000000', .75)}" title="${esc((e.time ? e.time + ' ' : '') + e.title)}">${e.time ? `<b>${e.time}</b> ` : ''}${esc(e.title)}</button>`;
 function fillEvents(root, n) {
   for (const box of $$('.evs', root)) box.innerHTML = eventsOn(n, box.dataset.ev).map(chip).join('');
 }
@@ -673,7 +679,7 @@ panel.addEventListener('change', e => {
 $('#e-pdf').onclick = () => {
   const opt = m => [...Array(12)].map((_, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${i + 1}월</option>`).join('');
   const hasFree = pages.some(p => p.type === 'free');
-  dialog(`<h3>PDF로 저장 · 인쇄</h3>
+  dialog(`<h3>PDF 다운로드 · 인쇄</h3>
     <div class="fld">
       <label class="toggle">표지<input type="checkbox" id="pr-cover" checked></label>
       <label class="toggle">월별 달력<input type="checkbox" id="pr-month" checked></label>
@@ -681,27 +687,37 @@ $('#e-pdf').onclick = () => {
       ${hasFree ? '<label class="toggle">자유 페이지<input type="checkbox" id="pr-free" checked></label>' : ''}
       <div class="row"><span style="font-size:15px">기간</span><select id="pr-a" aria-label="시작 월">${opt(1)}</select> ~ <select id="pr-b" aria-label="끝 월">${opt(12)}</select></div>
     </div>
-    <ol>
-      <li>인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 고르세요. 바로 인쇄해도 돼요.</li>
-      <li>용지는 <b>A4 · 가로</b>, 여백은 <b>없음</b>으로 해 주세요.</li>
-      <li>설정 더보기에서 <b>배경 그래픽</b>을 켜야 색과 사진이 나와요.</li>
-      <li>크롬이나 엣지에서 저장하면 PDF 안의 탭·날짜 링크를 굿노트에서 눌러 이동할 수 있어요.</li>
-    </ol>
-    <div class="acts"><button class="btn" data-close>취소</button><button class="btn primary" id="pr-go">인쇄 창 열기</button></div>`,
+    <div class="fld"><span class="lab">화질</span><div class="seg" id="pr-q"><button data-q="1.6" class="on">보통 (빠름)</button><button data-q="2.5">높음 (인쇄용)</button></div>
+      <small>PDF 안의 월 탭과 날짜를 누르면 해당 페이지로 이동해요. 굿노트에서도 돼요.</small></div>
+    <div class="acts"><button class="btn" id="pr-print" style="margin-right:auto">인쇄하기</button><button class="btn" data-close>취소</button><button class="btn primary" id="pr-go">PDF 다운로드</button></div>`,
     (d, close) => {
-      $('#pr-go', d).onclick = async () => {
+      let q = 1.6;
+      $('#pr-q', d).onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; q = +b.dataset.q; for (const x of $$('#pr-q button', d)) x.classList.toggle('on', x === b); };
+      const chosen = () => {
         const inc = { cover: $('#pr-cover', d).checked, month: $('#pr-month', d).checked, week: $('#pr-week', d).checked, free: $('#pr-free', d)?.checked ?? true };
         let a = +$('#pr-a', d).value, b = +$('#pr-b', d).value; if (a > b) [a, b] = [b, a];
-        for (const p of pages) {
+        return pages.filter(p => {
           let on = inc[p.type];
           if (p.type === 'month') on &&= p.m >= a && p.m <= b;
           if (p.type === 'week') {
             const days = [...Array(7)].map((_, k) => addDays(p.start, k));
             on &&= days.some(x => x.getFullYear() === YEAR && x.getMonth() + 1 >= a && x.getMonth() + 1 <= b) || (a === 1 && days[0].getFullYear() < YEAR);
           }
-          $(`.pwrap[data-id="${p.id}"]`, pagesEl).classList.toggle('noprint', !on);
-        }
-        if (!$$('.pwrap:not(.noprint)', pagesEl).length) { toast('인쇄할 페이지를 하나 이상 골라 주세요'); return; }
+          return on;
+        });
+      };
+      $('#pr-go', d).onclick = async () => {
+        const list = chosen();
+        if (!list.length) { toast('넣을 페이지를 하나 이상 골라 주세요'); return; }
+        close(); select(null); document.activeElement?.blur();
+        await flush();
+        exportPDF(list, q);
+      };
+      $('#pr-print', d).onclick = async () => {
+        const list = chosen();
+        if (!list.length) { toast('넣을 페이지를 하나 이상 골라 주세요'); return; }
+        const ids = new Set(list.map(p => p.id));
+        for (const p of pages) $(`.pwrap[data-id="${p.id}"]`, pagesEl).classList.toggle('noprint', !ids.has(p.id));
         close(); select(null); document.activeElement?.blur();
         await flush();
         try { await document.fonts.ready; } catch {}
@@ -709,6 +725,66 @@ $('#e-pdf').onclick = () => {
       };
     });
 };
+
+/* PDF 파일 바로 만들기: 페이지마다 그림으로 바꿔 넣고, 탭·날짜 링크를 다시 붙임 */
+const LIBS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+];
+const loadScript = src => new Promise((res, rej) => {
+  if ($(`script[src="${src}"]`)) return res();
+  const s = document.createElement('script');
+  s.src = src; s.onload = res; s.onerror = () => rej(new Error('인터넷 연결을 확인해 주세요'));
+  document.head.append(s);
+});
+async function exportPDF(list, scale) {
+  let stop = false;
+  dialog(`<h3>PDF 만드는 중</h3><p id="px-t">준비하고 있어요…</p><div class="bar"><i id="px-b"></i></div>
+    <div class="acts"><button class="btn" id="px-c">취소</button></div>`, (d, close) => { $('#px-c', d).onclick = () => { stop = true; close(); }; });
+  modal.onclick = null;
+  const t = $('#px-t'), bar = $('#px-b');
+  const box = document.createElement('div');
+  box.className = 'sheets exporting';
+  box.setAttribute('style', varsOf(cur) + ';position:fixed;left:0;top:0;z-index:-1;width:297mm;height:210mm;pointer-events:none');
+  document.body.append(box);
+  try {
+    for (const src of LIBS) await loadScript(src);
+    try { await document.fonts.ready; } catch {}
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    const num = new Map(list.map((p, i) => [p.id, i + 1]));
+    for (let i = 0; i < list.length; i++) {
+      if (stop) break;
+      t.textContent = `${i + 1} / ${list.length}쪽 만드는 중 · ${list[i].label}`;
+      bar.style.width = (i / list.length * 100) + '%';
+      const page = $('#p-' + list[i].id, pagesEl).cloneNode(true);
+      page.removeAttribute('id');
+      box.replaceChildren(page);
+      const canvas = await html2canvas(page, { scale, backgroundColor: cur.s.paper, logging: false, useCORS: true });
+      if (stop) break;
+      if (i) pdf.addPage('a4', 'landscape');
+      pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+      const pr = page.getBoundingClientRect(), k = 297 / pr.width;
+      for (const a of $$('a[href^="#p-"]', page)) {
+        const to = num.get(a.getAttribute('href').slice(3));
+        if (!to) continue;
+        const r = a.getBoundingClientRect();
+        pdf.link((r.left - pr.left) * k, (r.top - pr.top) * k, r.width * k, r.height * k, { pageNumber: to });
+      }
+      await new Promise(r => setTimeout(r));
+    }
+    if (!stop) {
+      bar.style.width = '100%'; t.textContent = '파일을 저장하고 있어요…';
+      pdf.save((cur.title || 'Epilogue').replace(/[\\/:*?"<>|]/g, '_') + '.pdf');
+      modal.hidden = true; modal.innerHTML = '';
+      toast('PDF 파일을 다운로드했어요');
+    }
+  } catch (e) {
+    console.error(e);
+    modal.hidden = true; modal.innerHTML = '';
+    toast('PDF를 만들지 못했어요. ' + (e.message || ''));
+  } finally { box.remove(); }
+}
 addEventListener('afterprint', () => { for (const w of $$('.pwrap.noprint', pagesEl)) w.classList.remove('noprint'); });
 
 /* ───────── 시작 ───────── */
